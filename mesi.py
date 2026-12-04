@@ -11,6 +11,26 @@ class Linha:
         self.tag = None
         self.estado = Estado.I
 
+class Cache:
+    def __init__(self, num_entradas, tamanho_linha):
+        self.num_entradas = num_entradas
+        self.tamanho_linha = tamanho_linha
+        self.linhas = [Linha() for _ in range(num_entradas)]
+        self.bits_offset = tamanho_linha.bit_length() - 1
+        self.bits_indice = num_entradas.bit_length() - 1
+
+    def decompor(self, endereco):
+        bloco = endereco // self.tamanho_linha
+        indice = bloco % self.num_entradas
+        tag = bloco // self.num_entradas
+        return tag, indice
+
+    def buscar(self, endereco):
+        tag, indice = self.decompor(endereco)
+        linha = self.linhas[indice]
+        hit = (linha.tag == tag and linha.estado != Estado.I)
+        return tag, indice, linha, hit
+
 class ControladorCache:
     def __init__(self, id, cache, bus):
         self.id = id
