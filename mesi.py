@@ -147,6 +147,7 @@ class Bus:
 
 
     def instrucao(self, processador, tipo, endereco):
+        endereco = int(endereco, 16)
         self.instrucao_processador = processador
         self.instrucao_tipo = tipo
         self.instrucao_endereco = endereco
@@ -198,4 +199,64 @@ class Bus:
             resultado["transicoes"].append(f"Core {i}: {antigo.value} -> {linha.estado.value}")
 
         return resultado
+
+def main() -> None:
     
+    open("relatorio.txt", "w").close()
+
+    relatorio = open("relatorio.txt", "a", encoding="utf-8")
+
+    arquivos = {
+    4: "core4.txt",
+    8: "core8.txt",
+    16: "core16.txt"
+    }
+
+    for numero_cores in [4, 8, 16]:
+      
+        nome_arquivo = arquivos[numero_cores]
+        
+        for numero_linhas in [16, 32, 64]:
+
+            for tamanho_linhas in [64, 128]:
+                
+                memoria = Memoria()
+                bus = Bus(memoria)
+                caches = [Cache(numero_linhas, tamanho_linhas) for _ in range(numero_cores)]
+                controladores = [ControladorCache(i, caches[i], bus)for i in range(numero_cores)]
+                processadores = [Processador(i, controladores[i])for i in range(numero_cores)]
+               
+                bus.controladores = controladores
+                bus.processadores = processadores
+
+                with open(nome_arquivo, 'r') as arquivo:
+
+                    for linha in arquivo:
+
+                        core, tipo, endereco = linha.split()
+                        core = int(core, 16)
+
+                        bus.instrucao(core, tipo, endereco)
+
+                
+                total_hits = sum(c.hits for c in controladores)
+                total_miss = sum(c.misses for c in controladores)
+                total_writebacks = memoria.writebacks
+                total_invalidacoes = sum(c.invalidacoes for c in controladores)
+                taxa_erro = (total_miss / (total_hits + total_miss) * 100) if (total_hits + total_miss) > 0 else 0
+
+                print(f"Configuraçao: {numero_cores} núcleos\nEntradas: {numero_linhas} linhas por cache\nTamanho: {tamanho_linhas} bytes por linha", file=relatorio)
+
+                print(f"Taxa de erro: {taxa_erro:.2f}%", file=relatorio)
+                print(f"Write-backs: {total_writebacks}", file=relatorio)
+                print(f"Invalidações: {total_invalidacoes}\n", file=relatorio)
+
+
+                print(bus.relatorio, file=relatorio)
+
+                print("\n", file=relatorio)
+
+
+if __name__ == "__main__":
+
+    main()
