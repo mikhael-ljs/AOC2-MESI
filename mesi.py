@@ -159,6 +159,8 @@ class Bus:
 
         self.relatorio.append(registro)
 
+        return registro
+
     def snoop(self, origem, transacao, endereco):
         resultado = {
             "tinha_copia": False,
@@ -229,6 +231,8 @@ def main() -> None:
                 bus.controladores = controladores
                 bus.processadores = processadores
 
+                print(f"Configuraçao: {numero_cores} núcleos\nEntradas: {numero_linhas} linhas por cache\nTamanho: {tamanho_linhas} bytes por linha", file=relatorio)
+
                 with open(nome_arquivo, 'r') as arquivo:
 
                     for linha in arquivo:
@@ -236,25 +240,19 @@ def main() -> None:
                         core, tipo, endereco = linha.split()
                         core = int(core, 16)
 
-                        bus.instrucao(core, tipo, endereco)
+                        registro = bus.instrucao(core, tipo, endereco)
 
-                
+                        print(registro, file=relatorio)
+
                 total_hits = sum(c.hits for c in controladores)
                 total_miss = sum(c.misses for c in controladores)
                 total_writebacks = memoria.writebacks
                 total_invalidacoes = sum(c.invalidacoes for c in controladores)
                 taxa_erro = (total_miss / (total_hits + total_miss) * 100) if (total_hits + total_miss) > 0 else 0
 
-                print(f"Configuraçao: {numero_cores} núcleos\nEntradas: {numero_linhas} linhas por cache\nTamanho: {tamanho_linhas} bytes por linha", file=relatorio)
-
-                print(f"Taxa de erro: {taxa_erro:.2f}%", file=relatorio)
+                print(f"Taxa de erro: {taxa_erro:.2f}%", file=relatorio) 
                 print(f"Write-backs: {total_writebacks}", file=relatorio)
                 print(f"Invalidações: {total_invalidacoes}\n", file=relatorio)
-
-
-                print(bus.relatorio, file=relatorio)
-
-                print("\n", file=relatorio)
 
 
 if __name__ == "__main__":
