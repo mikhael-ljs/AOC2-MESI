@@ -11,8 +11,7 @@ class Linha:
         self.tag = None
         self.estado = Estado.I
 
-
-class Processador:
+class ControladorCache:
     def __init__(self, id, cache, bus):
         self.id = id
         self.cache = cache
@@ -82,6 +81,7 @@ class Processador:
         novo_estado = linha.estado
         return self.registrar ("R", endereco, hit, indice, tag, estado_anterior, novo_estado, houve_writeback, resultado_snoop)
 
+    
     #Retorna um pequeno registro das modificações provocadas pela instrução atual, que será necessário para construir o relatório posteriormente
     def registrar (self, tipo_inst, endereco, hit, indice, tag, estado_anterior, novo_estado, houve_writeback, resultado_snoop):
         return {
@@ -95,6 +95,18 @@ class Processador:
             "writeback" : houve_writeback,
             "snoop" : resultado_snoop,
         }
+    
+
+class Processador:
+    def __init__(self, id, controlador_cache):
+        self.id = id
+        self.controlador_cache = controlador_cache
+
+    def ler(self, endereco):
+        return self.controlador_cache.ler(endereco)
+
+    def escrever(self, endereco):
+        return self.controlador_cache.escrever(endereco)
 
 
 class Memoria:
@@ -106,6 +118,7 @@ class Bus:
     def __init__(self, memoria):
         self.memoria = memoria
         self.processadores = []
+        self.controladores = []
         self.transacao = None
         self.instrucao_processador = None
         self.instrucao_tipo = None
@@ -133,11 +146,11 @@ class Bus:
             "transicoes": [],
         }
 
-        for i, processador in enumerate(self.processadores):
+        for i, controlador in enumerate(self.controladores):
             if i == origem:
                 continue
-            tag, indice = processador.cache.decompor(endereco)
-            linha = processador.cache.linhas[indice]
+            tag, indice = controlador.cache.decompor(endereco)
+            linha = controlador.cache.linhas[indice]
 
             if linha.tag != tag or linha.estado == Estado.I:
                 continue
@@ -160,7 +173,7 @@ class Bus:
                     if transacao == "BusRdWr":
                         resultado["cache_to_cache"] = True
                 linha.estado = Estado.I
-                processador.invalidacoes += 1
+                controlador.invalidacoes += 1
 
             resultado["transicoes"].append(f"Core {i}: {antigo.value} -> {linha.estado.value}")
 
