@@ -36,4 +36,3 @@
 
 
 * False sharing acontece quando núcleos diferentes acessam dados diferentes, mas esses dados estão na mesma linha de cache.
-
