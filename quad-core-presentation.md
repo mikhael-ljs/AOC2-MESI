@@ -27,12 +27,4 @@
 
 
 
-* Isso acontece quando núcleos diferentes acessam dados distintos que pertencem à mesma linha de cache. Como o MESI mantém a coerência da linha inteira, uma escrita realizada por um núcleo pode invalidar a cópia dos outros, mesmo que eles estejam acessando palavras diferentes.
-
-
-
-* Consequentemente, isso pode provocar novos misses e aumentar o tráfego de coerência.
-
-
-
-* False sharing acontece quando núcleos diferentes acessam dados diferentes, mas esses dados estão na mesma linha de cache.
+* O Falso compartilhamento acontece quando núcleos diferentes acessam dados diferentes, mas esses dados estão na mesma linha de cache. Assim, quando um núcleo realiza uma escrita, pode invalidar a cópia dessa linha presente na cache dos outros núcleos, mesmo que eles estejam utilizando dados diferentes (o MESI mantém a coerência da linha de cache, não de cada dado individual).
