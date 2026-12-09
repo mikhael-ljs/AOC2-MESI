@@ -23,7 +23,7 @@
 
 
 
-* Uma possível explicação para o aumento das invalidações e dos misses nas configurações com linhas de 128 bytes é a ocorrência do Falso compartilhamento.
+* Uma possível explicação para o aumento das invalidações/Write-backs e dos misses nas configurações com linhas de 128 bytes é a ocorrência do Falso compartilhamento.
 
 
 
